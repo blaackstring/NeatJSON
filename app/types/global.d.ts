@@ -1,13 +1,14 @@
-type CodeEditorProps= {
+type TCodeEditorProps= {
     initialValue?: string;
     language?: string;
-    theme?: "vs-dark" | "light";
+    theme: "dark" | "light";
     height?: string;
 }
-type DataProps = {
-    input: string|undefined;
+type TDataProps = {
+    input?: string;
     actualInput: string;
     output: string|undefined;
     isValidData: boolean;
-    theme: "vs-dark" | "light";
+    theme: "dark" | "light";
 }
+

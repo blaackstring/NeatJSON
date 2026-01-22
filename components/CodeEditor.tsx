@@ -3,22 +3,20 @@
 import React, { useEffect, useState } from "react";
 import Editor, { OnMount } from "@monaco-editor/react";
 import UploadWithButton from "./UploadWithButton";
+import { useData } from "@/context/Context";
+import { useTheme } from "next-themes";
 
 
 
-const CodeEditor = ({ initialValue = undefined, language = "json", theme = "vs-dark", height = "400px", }: CodeEditorProps) => {
+const CodeEditor = ({ initialValue = undefined, language = "json", theme = "dark", height = "400px", }: TCodeEditorProps) => {
 
 
     const handleEditorDidMount: OnMount = (editor, monaco) => {
         editor.focus();
     };
-    const [Data, setData] = useState<DataProps>({
-        input: undefined,
-        actualInput: '',
-        output: undefined,
-        isValidData: false,
-        theme: "vs-dark",
-    });
+    const {Data,setData}=useData()
+      const { resolvedTheme } = useTheme()
+  const [mounted, setMounted] = useState(false)
 
 
     const handleFormat = () => {
@@ -61,6 +59,9 @@ const CodeEditor = ({ initialValue = undefined, language = "json", theme = "vs-d
         }
     };
 
+
+
+
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (file) {
@@ -72,6 +73,22 @@ const CodeEditor = ({ initialValue = undefined, language = "json", theme = "vs-d
             reader.readAsText(file);
         }
     }
+
+      const [monacoInstance, setMonacoInstance] = useState<any>(null)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  useEffect(() => {
+    if (monacoInstance && resolvedTheme) {
+      monacoInstance.editor.setTheme(
+        resolvedTheme === 'dark' ? 'vs-dark' : 'light'
+      )
+    }
+  }, [resolvedTheme, monacoInstance])
+
+  if (!mounted) return null
 
     const downloadfile = () => {
         const blob = new Blob([Data.output as string], { type: "application/json" });
@@ -89,16 +106,16 @@ const CodeEditor = ({ initialValue = undefined, language = "json", theme = "vs-d
     }
     return (
         <div className="w-full  rounded-md overflow-hidden">
-            <UploadWithButton theme={Data.theme} setData={setData} handleFileChange={handleFileChange} handleFormat={handleFormat} handleCompact={handleCompact} isValidData={Data.isValidData} downloadfile={downloadfile} />
+            <UploadWithButton setData={setData} handleFileChange={handleFileChange} handleFormat={handleFormat} handleCompact={handleCompact} isValidData={Data.isValidData} downloadfile={downloadfile} />
             <div className="flex w-full p-2  flex-col lg:flex-row gap-3 ">
-                <div className="lg:w-1/2">
+                <div className="lg:w-1/2 border-2  border-gray-400">
                     <Editor
                         height={height}
                         defaultLanguage={language}
                         onChange={(value) => handleInputChange(value!)}
                         value={Data.input}
                         defaultValue={initialValue}
-                        theme='light'
+                        theme={resolvedTheme === "ligth" ? "vs-dark" : "light"}
                         onMount={handleEditorDidMount}
                         options={{
                             minimap: { enabled: false },
@@ -110,14 +127,14 @@ const CodeEditor = ({ initialValue = undefined, language = "json", theme = "vs-d
                 </div>
 
 
-                <div className="lg:w-1/2">
+                <div className="lg:w-1/2 border-2 border-gray-400">
                     <Editor
                         height={height}
                         defaultLanguage={language}
                         onChange={(value) => handleOutputChange(value!)}
                         value={Data.output}
                         defaultValue={initialValue}
-                        theme={Data.theme}
+                            theme={resolvedTheme === 'dark' ? 'vs-dark' : 'light'}
                         onMount={handleEditorDidMount}
                         options={{
                             minimap: { enabled: false },
